@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe8">
+<title>Home Cleaning & Inspection</title>
+<style>
+:root{
+  --bg:#f5f2ed; --card:#fff; --text:#1f2328; --muted:#6b7280; --accent:#8c6b4f;
+  --accent2:#d8c7b7; --line:#e8e1d9; --ok:#5f7c63; --danger:#a45151;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:92px}
+header{position:sticky;top:0;z-index:10;background:rgba(245,242,237,.96);backdrop-filter:blur(12px);padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:24px;margin:0 0 4px} .sub{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tab{flex:1;border:0;border-radius:12px;padding:11px;font-weight:700;background:#e9e1d8;color:#5a4d42}
+.tab.active{background:var(--accent);color:white}
+.wrap{max-width:820px;margin:auto;padding:14px}
+.summary{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:14px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.percent{font-size:30px;font-weight:800}
+.progress{height:12px;background:#e7e0d8;border-radius:999px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;background:var(--ok);width:0;transition:.2s}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.action{border:0;border-radius:10px;padding:9px 11px;background:#eee5dc;font-weight:600;color:#5a4d42}
+button.danger{background:#f6e4e4;color:var(--danger)}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.room-head{width:100%;border:0;background:white;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.room-title{font-size:17px;font-weight:750}
+.room-count{font-size:12px;color:var(--muted);margin-top:2px}
+.chev{font-size:18px;color:var(--muted)}
+.tasks{padding:0 14px 10px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-top:1px solid #f0ece7}
+.task input{width:22px;height:22px;margin-top:1px;accent-color:var(--ok);flex:none}
+.task label{font-size:15px;line-height:1.25}
+.hidden{display:none}
+.note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;background:white;margin-bottom:10px}
+.mode-desc{font-size:13px;color:var(--muted);margin-top:6px}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.footer-inner{max-width:820px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.footer-text{font-size:13px;color:var(--muted)}
+.footer-done{font-weight:800;color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <div style="max-width:820px;margin:auto">
+    <h1>🏠 Home Cleaning & Inspection</h1>
+    <div class="sub">3 bedrooms · 2 bathrooms · lounge · sunroom · dining room · kitchen · passage · garage</div>
+    <div class="tabs">
+      <button class="tab active" data-mode="inspection">Inspection</button>
+      <button class="tab" data-mode="monthly">Monthly</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary">
+    <div class="summary-row">
+      <div>
+        <div id="modeTitle" style="font-weight:800;font-size:18px">Inspection Checklist</div>
+        <div id="modeDesc" class="mode-desc">Full detailed clean-and-check list before a rental, landlord, property or personal inspection.</div>
+      </div>
+      <div class="percent" id="percent">0%</div>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="controls">
+      <button class="action" onclick="expandAll()">Expand all</button>
+      <button class="action" onclick="collapseAll()">Collapse all</button>
+      <button class="action danger" onclick="resetMode()">Reset this mode</button>
+    </div>
+  </section>
+
+  <input id="search" class="search" placeholder="Search tasks…">
+  <div id="app"></div>
+  <div class="note">Ticks are saved automatically on this device.</div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-text" id="footerCount">0 of 0 completed</span>
+    <span class="footer-done" id="footerDone"></span>
+  </div>
+</footer>
+
+<script>
+const inspection = {
+"Whole House":["Open windows and air rooms","Remove rubbish and recycling","Remove cobwebs from ceilings and corners","Dust light fittings and ceiling fans","Check all light bulbs work","Wipe light switches and power points","Wipe all door handles","Wipe doors and door frames","Spot-clean marks on walls","Clean skirting boards","Clean window sills and tracks","Clean interior window glass","Check blinds, curtains and nets","Check for mould or mildew","Check for damp or water stains","Check for pest activity","Check floors for stains or damage","Vacuum all carpeted areas","Sweep hard floors","Mop hard floors","Test smoke alarms","Check visible vents and extractor grilles"],
+"Bedroom 1":["Make bed neatly","Clear clutter from surfaces","Dust furniture and bedside tables","Wipe wardrobe doors and handles","Check inside wardrobe for dust or mould","Clean mirrors","Clean window sill and tracks","Clean skirting boards","Vacuum under bed if accessible","Vacuum floor edges and corners","Check carpet for marks or stains","Check walls for scuffs","Check ceiling corners for mould or cobwebs"],
+"Bedroom 2":["Make bed neatly","Clear clutter from surfaces","Dust furniture and bedside tables","Wipe wardrobe doors and handles","Check inside wardrobe for dust or mould","Clean mirrors","Clean window sill and tracks","Clean skirting boards","Vacuum under bed if accessible","Vacuum floor edges and corners","Check carpet for marks or stains","Check walls for scuffs","Check ceiling corners for mould or cobwebs"],
+"Bedroom 3":["Make bed neatly","Clear clutter from surfaces","Dust furniture and bedside tables","Wipe wardrobe doors and handles","Check inside wardrobe for dust or mould","Clean mirrors","Clean window sill and tracks","Clean skirting boards","Vacuum under bed if accessible","Vacuum floor edges and corners","Check carpet for marks or stains","Check walls for scuffs","Check ceiling corners for mould or cobwebs"],
+"Bathroom 1":["Clean and disinfect toilet bowl","Wipe toilet seat, lid and hinges","Clean outside and base of toilet","Clean behind toilet","Clean vanity and basin","Polish taps","Clean mirror","Clean shower walls","Clean shower glass","Clean shower base","Clean shower drain and remove hair","Clean grout and silicone lines","Remove soap scum","Check for mould","Check extractor fan","Wipe cabinet fronts and handles","Wipe shelves if visible","Clean window sill and tracks","Wipe switches and door handles","Sweep floor","Mop floor","Empty bin","Check for leaks under basin","Check taps and toilet for leaks"],
+"Bathroom 2":["Clean and disinfect toilet bowl","Wipe toilet seat, lid and hinges","Clean outside and base of toilet","Clean behind toilet","Clean vanity and basin","Polish taps","Clean mirror","Clean bath or shower walls","Clean shower glass if present","Clean bath or shower base","Clean drain and remove hair","Clean grout and silicone lines","Remove soap scum","Check for mould","Check extractor fan","Wipe cabinet fronts and handles","Clean window sill and tracks","Wipe switches and door handles","Sweep floor","Mop floor","Empty bin","Check for leaks under basin","Check taps and toilet for leaks"],
+"Kitchen":["Clear benches","Wipe and disinfect benches","Clean sink","Polish taps","Clean splashback","Clean stovetop","Clean burner surrounds","Clean oven exterior","Clean oven interior","Clean oven racks/trays","Clean rangehood exterior","Clean rangehood filters if needed","Wipe fridge exterior","Check and wipe fridge seals","Wipe dishwasher exterior","Clean dishwasher filter if accessible","Wipe microwave exterior and interior","Wipe cupboard fronts","Wipe drawer fronts","Clean handles","Check inside obvious cupboards for crumbs","Wipe pantry shelves if needed","Check under sink for leaks","Check for grease buildup","Clean window sill and tracks","Wipe switches and power points","Sweep floor","Mop floor","Empty rubbish and recycling","Check for pests or food crumbs"],
+"Dining Room":["Clear table and surfaces","Dust furniture","Wipe table and chairs","Clean chair legs and backs","Dust decorative items","Clean window sill and tracks","Clean skirting boards","Wipe switches and handles","Check walls for marks","Vacuum or sweep floor","Mop if hard floor","Check corners for cobwebs"],
+"Lounge":["Declutter surfaces","Dust furniture and shelves","Dust TV and electronics carefully","Wipe coffee and side tables","Vacuum sofa and cushions","Vacuum under movable furniture","Clean window sill and tracks","Clean skirting boards","Wipe switches and handles","Check walls for marks","Check ceiling corners","Vacuum carpet thoroughly","Spot-clean carpet marks","Check blinds or curtains"],
+"Sunroom":["Declutter surfaces","Dust furniture","Clean window glass","Clean window sills and tracks","Check for condensation or mould","Wipe doors and handles","Clean skirting boards","Sweep or vacuum floor","Mop hard floor","Check corners for cobwebs","Check walls for damp marks"],
+"Passage":["Remove clutter","Dust ledges and frames","Wipe switches and door handles","Spot-clean wall marks","Clean skirting boards","Vacuum or sweep floor","Mop hard floor if needed","Check corners and ceiling for cobwebs","Check lighting"],
+"Garage":["Remove rubbish","Tidy tools and stored items","Sweep entire floor","Remove cobwebs","Dust accessible shelves","Check for oil or chemical spills","Check for damp or leaks","Check walls and ceiling for mould","Check garage door area","Check windows if present","Ensure access paths are clear","Check for pests"],
+"Final Inspection Walk-Through":["Walk through every room slowly","Check for smells or stale air","Check all floors are visibly clean","Check all surfaces are dust-free","Check bathrooms are dry and streak-free","Check kitchen is grease-free","Check windows and mirrors for streaks","Check no rubbish remains","Check no cleaning products are left out","Check doors and cupboards close properly","Check all lights work","Check no obvious leaks","Check no visible mould","Take photos of each room if needed"]
+};
+
+const monthly = {
+"Whole House":["Dust furniture and surfaces","Remove cobwebs","Wipe switches and door handles","Wipe doors where marked","Dust skirting boards","Clean window sills","Vacuum carpets","Sweep hard floors","Mop hard floors","Empty bins","Check for mould or damp","Check visible vents","Check smoke alarms visually"],
+"Bedroom 1":["Change bed linen","Dust furniture","Wipe wardrobe doors","Clean mirror","Vacuum under bed","Vacuum floor","Check corners for cobwebs","Check for mould near windows"],
+"Bedroom 2":["Change bed linen","Dust furniture","Wipe wardrobe doors","Clean mirror","Vacuum under bed","Vacuum floor","Check corners for cobwebs","Check for mould near windows"],
+"Bedroom 3":["Change bed linen","Dust furniture","Wipe wardrobe doors","Clean mirror","Vacuum under bed","Vacuum floor","Check corners for cobwebs","Check for mould near windows"],
+"Bathroom 1":["Clean toilet","Clean basin and vanity","Polish taps","Clean mirror","Clean shower","Clean drain","Remove soap scum","Check grout and silicone","Check for mould","Clean extractor grille","Sweep and mop floor","Empty bin","Check for leaks"],
+"Bathroom 2":["Clean toilet","Clean basin and vanity","Polish taps","Clean mirror","Clean bath or shower","Clean drain","Remove soap scum","Check grout and silicone","Check for mould","Clean extractor grille","Sweep and mop floor","Empty bin","Check for leaks"],
+"Kitchen":["Wipe benches","Clean sink and taps","Clean splashback","Clean stovetop","Wipe cupboard fronts","Clean microwave","Wipe fridge exterior","Clean dishwasher filter","Wipe rangehood exterior","Check rangehood filter","Sweep and mop floor","Empty rubbish and recycling","Check under sink for leaks"],
+"Dining Room":["Dust furniture","Wipe table and chairs","Clean window sill","Vacuum or sweep floor","Mop if needed","Check wall marks"],
+"Lounge":["Dust surfaces","Dust electronics","Vacuum sofa","Vacuum under cushions","Vacuum floor","Spot-clean carpet marks","Clean window sill","Check blinds or curtains","Check corners for cobwebs"],
+"Sunroom":["Dust furniture","Clean window sills","Spot-clean window glass","Vacuum or sweep floor","Mop hard floor","Check for condensation or mould"],
+"Passage":["Dust ledges","Wipe switches and handles","Vacuum or sweep floor","Mop if needed","Spot-clean wall marks"],
+"Garage":["Sweep floor","Remove rubbish","Tidy storage","Remove cobwebs","Check for leaks or damp","Check for pests"],
+"Monthly Home Checks":["Check under all sinks for leaks","Check toilet cisterns for running water","Check visible sealant around wet areas","Check smoke alarms","Check extractor fans","Check light bulbs","Check for mould around windows","Check for water stains on ceilings","Check for pest signs","Check garage for damp","Check doors and windows latch properly"]
+};
+
+let mode = localStorage.getItem("cleanMode") || "inspection";
+const datasets = {inspection, monthly};
+
+function key(room,i){return `${mode}|${room}|${i}`}
+
+function render(){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  document.getElementById("modeTitle").textContent = mode==="inspection" ? "Inspection Checklist" : "Monthly Checklist";
+  document.getElementById("modeDesc").textContent = mode==="inspection"
+    ? "Full detailed clean-and-check list before a rental, landlord, property or personal inspection."
+    : "Regular monthly maintenance to stop dirt, mould and small issues building up.";
+  const q = document.getElementById("search").value.toLowerCase();
+  const app=document.getElementById("app"); app.innerHTML="";
+  Object.entries(datasets[mode]).forEach(([room,tasks])=>{
+    const shown = tasks.map((t,i)=>({t,i})).filter(x=>!q || x.t.toLowerCase().includes(q) || room.toLowerCase().includes(q));
+    if(!shown.length) return;
+    const saved = JSON.parse(localStorage.getItem("homeChecks")||"{}");
+    const done = shown.filter(x=>saved[key(room,x.i)]).length;
+    const box=document.createElement("section"); box.className="room";
+    const head=document.createElement("button"); head.className="room-head";
+    head.innerHTML=`<div><div class="room-title">${room}</div><div class="room-count">${done} of ${shown.length} done</div></div><div class="chev">⌄</div>`;
+    const tasksDiv=document.createElement("div"); tasksDiv.className="tasks";
+    shown.forEach(({t,i})=>{
+      const row=document.createElement("div"); row.className="task";
+      const k=key(room,i);
+      row.innerHTML=`<input id="${CSS.escape(k)}" type="checkbox" data-key="${k}" ${saved[k]?"checked":""}><label for="${CSS.escape(k)}">${t}</label>`;
+      tasksDiv.appendChild(row);
+    });
+    head.onclick=()=>tasksDiv.classList.toggle("hidden");
+    box.append(head,tasksDiv); app.appendChild(box);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const data=datasets[mode], saved=JSON.parse(localStorage.getItem("homeChecks")||"{}");
+  let total=0,done=0;
+  Object.entries(data).forEach(([r,tasks])=>tasks.forEach((_,i)=>{total++; if(saved[key(r,i)]) done++;}));
+  const pct= total ? Math.round(done/total*100):0;
+  document.getElementById("percent").textContent=pct+"%";
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("footerCount").textContent=`${done} of ${total} completed`;
+  document.getElementById("footerDone").textContent=pct===100?"All done ✓":"";
+  document.querySelectorAll(".room").forEach(room=>{
+    const boxes=[...room.querySelectorAll("input[type=checkbox]")];
+    const d=boxes.filter(x=>x.checked).length;
+    const c=room.querySelector(".room-count"); if(c)c.textContent=`${d} of ${boxes.length} done`;
+  });
+}
+
+document.addEventListener("change",e=>{
+ if(e.target.matches('input[type=checkbox]')){
+   const saved=JSON.parse(localStorage.getItem("homeChecks")||"{}");
+   saved[e.target.dataset.key]=e.target.checked;
+   localStorage.setItem("homeChecks",JSON.stringify(saved)); updateProgress();
+ }
+});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;localStorage.setItem("cleanMode",mode);render();});
+document.getElementById("search").addEventListener("input",render);
+function expandAll(){document.querySelectorAll(".tasks").forEach(x=>x.classList.remove("hidden"))}
+function collapseAll(){document.querySelectorAll(".tasks").forEach(x=>x.classList.add("hidden"))}
+function resetMode(){
+ if(!confirm(`Clear all ticks for ${mode==="inspection"?"Inspection":"Monthly"}?`)) return;
+ const saved=JSON.parse(localStorage.getItem("homeChecks")||"{}");
+ Object.keys(saved).forEach(k=>{if(k.startsWith(mode+"|")) delete saved[k]});
+ localStorage.setItem("homeChecks",JSON.stringify(saved)); render();
+}
+render();
+</script>
+</body></html>
